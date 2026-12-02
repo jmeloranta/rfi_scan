@@ -14,7 +14,7 @@
 #define ROTOR_DELAY 5000000 /* Wait time for rotor to settle down in microsec (5 sec; in microsec) */
 #define RADIO_DELAY 500000  /* Wait time between sample reads from the radio (0.5 sec; in microsec) */
 #define RADIO_TIMEOUT 120   /* in units of RADIO_DELAY cycles */
-#define SAMPLE_DELAY 100000 /* Delay between taling samples (100 ms; in microseconds) */
+#define SAMPLE_DELAY 100000 /* Delay between taking samples (100 ms; in microseconds) */
 
 /* Connect to Elecraft K4 via TCP/IP (default port is 9200) */
 int open_tcp_socket(const char *host, int port) {
@@ -250,14 +250,19 @@ int main(void) {
   printf("Enter step length (degrees): ");
   if (scanf("%d", &step_deg) != 1) return 1;
 
-  printf("Enter ending antenna direction (degrees): ");
+  printf("Enter ending antenna direction (degrees, 0-359): ");
   if (scanf("%d", &end_deg) != 1) return 1;
 
   printf("Enter number of S-meter samples per heading: ");
   if (scanf("%d", &num_samples) != 1) return 1;
 
-  if (step_deg <= 0 || num_samples <= 0 || end_deg < start_deg) {
-    fprintf(stderr, "Invalid scan parameters. Ensure step > 0, samples > 0, and end >= start.\n");
+  if (start_deg < 0 || start_deg > 359 || end_deg < 0 || end_deg > 359) {
+    fprintf(stderr, "Invalid headings. Start and end directions must be between 0 and 359.\n");
+    return 1;
+  }
+
+  if (step_deg <= 0 || num_samples <= 0) {
+    fprintf(stderr, "Invalid scan parameters. Ensure step > 0 and samples > 0.\n");
     return 1;
   }
 
@@ -269,11 +274,16 @@ int main(void) {
   if (rotor_fd < 0) {
     close(k4_sock);
     return 1;
-    }
+  }
 
   /* Enable K4 extended meta-mode (K41;) and disable unsolicited auto-info spam (AI0;) */
   send(k4_sock, "K41;AI0;", 8, 0);
   usleep(150000);
+
+  /* Handle clockwise wrap-around across North (e.g., 315 to 45 becomes 315 to 405) */
+  if (end_deg < start_deg) {
+    end_deg += 360;
+  }
   
   max_steps = ((end_deg - start_deg) / step_deg) + 2;
   headings = malloc(max_steps * sizeof(int));
@@ -294,7 +304,7 @@ int main(void) {
   
   /* 3. Sweep Loop */
   for (deg = start_deg; deg <= end_deg; deg += step_deg) {
-    norm_deg = ((deg % 360) + 360) % 360;
+    norm_deg = deg % 360;
     printf("Turning to %03d deg... ", norm_deg);
     fflush(stdout);
     
@@ -366,5 +376,5 @@ int main(void) {
   free(max_signals);
   close(k4_sock);
   close(rotor_fd);
-  return 0;
+ return 0;
 }
