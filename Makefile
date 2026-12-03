@@ -10,7 +10,9 @@
 #                            mingw-w64-x86_64-libserialport mingw-w64-x86_64-pkg-config
 #                  then run: mingw32-make
 
-CC      ?= gcc
+ifeq ($(origin CC),default)
+  CC = gcc
+endif
 CFLAGS  ?= -O2 -Wall -Wextra
 CFLAGS  += -std=gnu11
 PREFIX  ?= /usr/local/bin
@@ -24,7 +26,8 @@ ifeq ($(SP_LIBS),)
 endif
 
 # Platform detection
-ifeq ($(OS),Windows_NT)
+UNAME_S := $(shell uname -s 2>/dev/null)
+ifneq (,$(or $(filter Windows_NT,$(OS)),$(findstring MINGW,$(UNAME_S)),$(findstring MSYS,$(UNAME_S))))
   TARGET  = rfi_scan.exe
   LDLIBS += -lws2_32
 else
@@ -36,7 +39,7 @@ RM = rm -f
 
 # macOS: Homebrew lives in different prefixes on Apple Silicon vs Intel;
 # pkg-config usually finds it, but fall back to common paths if it did not.
-ifeq ($(shell uname -s 2>/dev/null),Darwin)
+ifeq ($(UNAME_S),Darwin)
   ifeq ($(SP_CFLAGS),)
     BREW_PREFIX := $(shell brew --prefix 2>/dev/null)
     ifneq ($(BREW_PREFIX),)
