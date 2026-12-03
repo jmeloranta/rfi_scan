@@ -34,7 +34,7 @@ When the sweep finishes, it prints a summary table and saves the results to a CS
 | Fedora | `sudo dnf install gcc make libserialport-devel pkgconf` |
 | Arch | `sudo pacman -S base-devel libserialport` |
 | macOS (Homebrew) | `brew install libserialport pkg-config` |
-| Windows (MSYS2) | In a **MINGW64** shell: `pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-make mingw-w64-x86_64-libserialport mingw-w64-x86_64-pkg-config` |
+| Windows (MSYS2) | In a **UCRT64** shell: `pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make mingw-w64-ucrt-x86_64-libserialport mingw-w64-ucrt-x86_64-pkg-config` |
 
 ## Building
 
@@ -44,7 +44,7 @@ Linux and macOS:
 make
 ```
 
-Windows (MSYS2 MINGW64 shell):
+Windows (MSYS2 UCRT64 shell):
 
 ```sh
 mingw32-make
@@ -168,7 +168,7 @@ No valid S-meter reply arrived from the K4. Check the network connection.
 Install libserialport and `pkg-config` (see Requirements). On macOS, make sure Homebrew's prefix is visible to `pkg-config`.
 
 **Build fails with undefined `WSAStartup` / socket functions on Windows**
-Build from an MSYS2 MINGW64 shell with `mingw32-make`; the Makefile adds `-lws2_32` automatically.
+Build from an MSYS2 UCRT64 shell with `mingw32-make`; the Makefile adds `-lws2_32` automatically.
 
 ## Protocol reference
 

@@ -5,9 +5,9 @@
 #   Fedora:        sudo dnf install libserialport-devel pkgconf
 #   Arch:          sudo pacman -S libserialport
 #   macOS:         brew install libserialport pkg-config
-#   Windows:       in an MSYS2 MINGW64 shell:
-#                  pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-make \
-#                            mingw-w64-x86_64-libserialport mingw-w64-x86_64-pkg-config
+#   Windows:       in an MSYS2 UCRT64 shell:
+#                  pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make \
+#                            mingw-w64-ucrt-x86_64-libserialport mingw-w64-ucrt-x86_64-pkg-config
 #                  then run: mingw32-make
 
 ifeq ($(origin CC),default)
